@@ -1,0 +1,9 @@
+openai>=1.60.0,<2
+opentelemetry-api>=1.30.0,<2
+opentelemetry-sdk>=1.30.0,<2
+opentelemetry-exporter-otlp-proto-grpc>=1.30.0,<2
+opentelemetry-exporter-otlp-proto-http>=1.30.0,<2
+opentelemetry-semantic-conventions>=0.51b0
+python-dotenv>=1.0.1,<2
+requests>=2.31.0,<3
+grpcio>=1.62.0

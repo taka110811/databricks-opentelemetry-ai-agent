@@ -1,0 +1,29 @@
+# Job: sample SQL analyses over agent traces in Unity Catalog.
+resources:
+  jobs:
+    analyze_otel_traces:
+      name: analyze-otel-traces
+      description: Run sample SQL over OTel spans landed in Unity Catalog
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+        - name: schema
+          default: ${var.schema}
+        - name: table_prefix
+          default: ${var.table_prefix}
+        - name: trace_id
+          default: ""
+      tasks:
+        - task_key: analyze
+          notebook_task:
+            notebook_path: ../src/notebooks/analyze_traces.py
+            base_parameters:
+              catalog: "{{job.parameters.catalog}}"
+              schema: "{{job.parameters.schema}}"
+              table_prefix: "{{job.parameters.table_prefix}}"
+              trace_id: "{{job.parameters.trace_id}}"
+          environment_key: default
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "2"

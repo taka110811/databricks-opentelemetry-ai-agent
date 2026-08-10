@@ -1,0 +1,62 @@
+# Job: run the warehouse agent and land GenAI OTel spans in Unity Catalog via Spark.
+resources:
+  jobs:
+    run_warehouse_agent:
+      name: run-warehouse-agent
+      description: >
+        Invoke the demo agent with OpenTelemetry GenAI spans and append them to
+        a Unity Catalog Delta table (Spark sink; no Zerobus/S3 required).
+      parameters:
+        - name: query
+          default: ${var.agent_query}
+        - name: llm_provider
+          default: ${var.llm_provider}
+        - name: llm_model
+          default: ${var.llm_model}
+        - name: export_mode
+          default: zerobus
+        - name: catalog
+          default: ${var.catalog}
+        - name: schema
+          default: ${var.schema}
+        - name: table_prefix
+          default: ${var.table_prefix}
+        - name: workspace_id
+          default: ${var.workspace_id}
+        - name: region
+          default: ${var.region}
+        - name: workspace_host
+          default: ${var.workspace_host}
+        - name: secrets_scope
+          default: ${var.secrets_scope}
+      tasks:
+        - task_key: run_agent
+          notebook_task:
+            notebook_path: ../src/notebooks/run_agent.py
+            base_parameters:
+              query: "{{job.parameters.query}}"
+              llm_provider: "{{job.parameters.llm_provider}}"
+              llm_model: "{{job.parameters.llm_model}}"
+              export_mode: "{{job.parameters.export_mode}}"
+              catalog: "{{job.parameters.catalog}}"
+              schema: "{{job.parameters.schema}}"
+              table_prefix: "{{job.parameters.table_prefix}}"
+              workspace_id: "{{job.parameters.workspace_id}}"
+              region: "{{job.parameters.region}}"
+              workspace_host: "{{job.parameters.workspace_host}}"
+              secrets_scope: "{{job.parameters.secrets_scope}}"
+          environment_key: default
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "3"
+            dependencies:
+              - openai>=1.60.0,<2
+              - opentelemetry-api>=1.30.0,<2
+              - opentelemetry-sdk>=1.30.0,<2
+              - opentelemetry-exporter-otlp-proto-grpc>=1.30.0,<2
+              - opentelemetry-exporter-otlp-proto-http>=1.30.0,<2
+              - opentelemetry-semantic-conventions>=0.51b0
+              - python-dotenv>=1.0.1,<2
+              - requests>=2.31.0,<3
+              - grpcio>=1.62.0

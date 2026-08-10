@@ -1,0 +1,16 @@
+# Local OpenTelemetry Collector that forwards OTLP to Databricks Zerobus Ingest.
+# Copy .env.example → .env and fill Databricks credentials before starting.
+
+services:
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.120.0
+    container_name: otel-databricks-zerobus
+    command: ["--config=/etc/otelcol-contrib/config.yaml"]
+    volumes:
+      - ./collector/collector.yaml:/etc/otelcol-contrib/config.yaml:ro
+    env_file:
+      - .env
+    ports:
+      - "4317:4317" # OTLP gRPC
+      - "4318:4318" # OTLP HTTP
+    restart: unless-stopped

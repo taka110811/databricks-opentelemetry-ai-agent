@@ -1,0 +1,59 @@
+# Job: compare mock LLM vs Databricks Model Serving (token/latency) into UC.
+resources:
+  jobs:
+    compare_llm_providers:
+      name: compare-llm-providers
+      description: >
+        Run the same warehouse query with mock and Databricks Model Serving,
+        land GenAI OTel spans and a side-by-side comparison row in Unity Catalog.
+      parameters:
+        - name: query
+          default: ${var.agent_query}
+        - name: catalog
+          default: ${var.catalog}
+        - name: schema
+          default: ${var.schema}
+        - name: table_prefix
+          default: ${var.table_prefix}
+        - name: export_mode
+          default: delta
+        - name: secrets_scope
+          default: ${var.secrets_scope}
+        - name: workspace_id
+          default: ${var.workspace_id}
+        - name: region
+          default: ${var.region}
+        - name: workspace_host
+          default: ${var.workspace_host}
+        - name: databricks_model
+          default: ${var.databricks_model}
+      tasks:
+        - task_key: compare
+          notebook_task:
+            notebook_path: ../src/notebooks/compare_llm_providers.py
+            base_parameters:
+              query: "{{job.parameters.query}}"
+              catalog: "{{job.parameters.catalog}}"
+              schema: "{{job.parameters.schema}}"
+              table_prefix: "{{job.parameters.table_prefix}}"
+              export_mode: "{{job.parameters.export_mode}}"
+              secrets_scope: "{{job.parameters.secrets_scope}}"
+              workspace_id: "{{job.parameters.workspace_id}}"
+              region: "{{job.parameters.region}}"
+              workspace_host: "{{job.parameters.workspace_host}}"
+              databricks_model: "{{job.parameters.databricks_model}}"
+          environment_key: default
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "3"
+            dependencies:
+              - openai>=1.60.0,<2
+              - opentelemetry-api>=1.30.0,<2
+              - opentelemetry-sdk>=1.30.0,<2
+              - opentelemetry-exporter-otlp-proto-grpc>=1.30.0,<2
+              - opentelemetry-exporter-otlp-proto-http>=1.30.0,<2
+              - opentelemetry-semantic-conventions>=0.51b0
+              - python-dotenv>=1.0.1,<2
+              - requests>=2.31.0,<3
+              - grpcio>=1.62.0

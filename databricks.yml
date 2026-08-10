@@ -1,0 +1,81 @@
+# Declarative Automation Bundle: AI Agent × OpenTelemetry × Databricks
+# Default path: Spark/Delta sink. Optional: Zerobus (requires non-default UC storage).
+
+bundle:
+  name: otel-agent-demo
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Unity Catalog name for OTel Delta tables
+    default: otel_zerobus
+  schema:
+    description: Schema for OTel tables
+    default: otel_demo
+  table_prefix:
+    description: Table name prefix (creates <prefix>_otel_spans/logs/metrics and _genai_spans)
+    default: agent
+  workspace_id:
+    description: Numeric Databricks workspace ID used in the Zerobus endpoint
+    default: "7474655696994237"
+  region:
+    description: Cloud region segment for Zerobus (e.g. ap-northeast-1, us-west-2)
+    default: us-west-2
+  workspace_host:
+    description: Workspace hostname without scheme (e.g. dbc-xxxx.cloud.databricks.com)
+    default: dbc-58d9a7d8-b0db.cloud.databricks.com
+  secrets_scope:
+    description: Secret scope holding Zerobus service principal credentials
+    default: otel-demo
+  llm_provider:
+    description: mock | openai | databricks
+    default: mock
+  llm_model:
+    description: Model name for non-mock providers
+    default: mock-warehouse-llm
+  databricks_model:
+    description: Databricks Model Serving endpoint / model name for comparison job
+    default: databricks-meta-llama-3-3-70b-instruct
+  agent_query:
+    description: Default natural-language query for the warehouse agent
+    default: >-
+      注文 ORD-7788 の状況と、関連 SKU の在庫、大阪向け express 配送の ETA を教えてください。
+
+sync:
+  exclude:
+    - .venv
+    - collector
+    - docker-compose.yml
+    - "**/*.pyc"
+    - "**/__pycache__"
+    - .pytest_cache
+    - tests
+    - "*.egg-info"
+    - src/*.egg-info
+    - src/warehouse_agent.egg-info
+
+targets:
+  dev:
+    mode: development
+    default: true
+    variables:
+      catalog: otel_zerobus
+      schema: otel_demo
+    workspace:
+      host: https://dbc-58d9a7d8-b0db.cloud.databricks.com
+      profile: taka
+      root_path: ~/.bundle/${bundle.name}/${bundle.target}
+
+  prod:
+    mode: production
+    variables:
+      catalog: otel_zerobus
+      schema: otel_demo
+    workspace:
+      host: https://dbc-58d9a7d8-b0db.cloud.databricks.com
+      profile: taka
+      root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}
+    run_as:
+      user_name: ${workspace.current_user.userName}
